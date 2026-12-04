@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra Cứu Công Thức Nhanh 3s</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    @keyframes flashHighlight {
+      0% { background-color: #fef3c7; }
+      100% { background-color: transparent; }
+    }
+    .flash-update {
+      animation: flashHighlight 0.6s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+        </div>
+        <h1 class="text-base font-bold text-slate-900 leading-tight">Tra Cứu Công Thức 3s</h1>
+      </div>
+
+      <div id="speedBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+        <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+        <span id="speedText">0.001s</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-4">
+    <!-- TAB 1: LOOKUP VIEW -->
+    <section id="viewLookup" class="space-y-4">
+      <!-- Search Bar Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Nhập hoặc nói tên món + tăng giảm (vd: trà dâu ít ngọt tăng chua)..."
+            class="w-full pl-11 pr-32 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm sm:text-base font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
+          />
+          <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1">
+            <button id="clearSearchBtn" type="button" class="hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/60" title="Xóa tìm kiếm">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <button id="voiceSearchBtn" type="button" class="p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors flex items-center gap-1" title="Tìm kiếm bằng giọng nói (Tiếng Việt)">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-xs font-semibold text-slate-500 bg-white border border-slate-200 rounded-md shadow-2xs">/</kbd>
+          </div>
+        </div>
+
+        <!-- Compact Action Pill Bar (All collapsed by default) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="inline-flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button id="btnToggleDishes" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition-all flex items-center gap-1">
+              <i data-lucide="cup-soda" class="w-3.5 h-3.5"></i>
+              <span>Chọn món (<span id="matchingCount">0</span>)</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+            </button>
+            <button id="btnToggleModifiers" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition-all flex items-center gap-1">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              <span>Điều chỉnh</span>
+              <span id="activeModifierCountBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-bold">0</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+            </button>
+            <button id="btnToggleManage" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition-all flex items-center gap-1">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+              <span>Dữ liệu</span>
+              <span id="dishCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">0</span>
+            </button>
+          </div>
+
+          <div id="detectedStatus" class="hidden sm:flex flex-wrap items-center gap-1.5 text-slate-500">
+            <button type="button" class="quick-query-example px-2 py-0.5 rounded-full bg-slate-100 hover:bg-amber-100 hover:text-amber-900 font-medium transition-colors" data-query="Trà mãng cầu ít ngọt tăng chua">trà mãng cầu ít ngọt tăng chua</button>
+            <button type="button" class="quick-query-example px-2 py-0.5 rounded-full bg-slate-100 hover:bg-amber-100 hover:text-amber-900 font-medium transition-colors" data-query="Trà atiso ổi hồng giảm ngọt">trà atiso ổi hồng giảm ngọt</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Quick Dish Selector (Collapsed by default) -->
+        <div id="quickDishPanel" class="hidden pt-2.5 border-t border-slate-100 space-y-2">
+          <div id="categoryFilterRow" class="flex items-center gap-1 overflow-x-auto scrollbar-thin"></div>
+          <div id="dishPillsContainer" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Collapsible Modifier Controls (Collapsed by default) -->
+        <div id="modifierPanel" class="hidden pt-2.5 border-t border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Tùy chỉnh tăng / giảm</span>
+            <button id="resetModifiersBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-amber-600 transition-colors">
+              Đặt lại mặc định
+            </button>
+          </div>
+          <div id="modifierGroupsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Active Recipe Output (Full width, clean focus) -->
+      <div id="resultSection">
+        <div id="recipeCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DATA & RULES MANAGEMENT (Collapsed/Hidden by default) -->
+    <section id="viewManage" class="hidden space-y-5">
+      <!-- Top Action Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="btnBackToLookup" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Quay lại tra cứu</span>
+          </button>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Kho công thức &amp; Quy tắc</h2>
+            <p class="text-xs text-slate-500">Tự động lưu trên trình duyệt.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnOpenBulkImport" type="button" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors shadow-2xs">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Dán nội dung có sẵn</span>
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Nhập JSON</span>
+            <input id="fileImportInput" type="file" accept=".json,.txt" class="hidden" />
+          </label>
+          <button id="btnExportJson" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Xuất JSON</span>
+          </button>
+          <button id="btnResetSample" type="button" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Dữ liệu mẫu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtabs: Dishes vs Rules -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Dishes Panel -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="cup-soda" class="w-4 h-4 text-amber-500"></i>
+              <span>Danh sách món (<span id="manageDishCount">0</span>)</span>
+            </h3>
+            <button id="btnAddDish" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Thêm món</span>
+            </button>
+          </div>
+          <div id="manageDishesList" class="space-y-2.5 max-h-[520px] overflow-y-auto scrollbar-thin pr-1"></div>
+        </div>
+
+        <!-- Rules Panel -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i>
+              <span>Công thức tăng / giảm (<span id="manageRuleCount">0</span>)</span>
+            </h3>
+            <button id="btnAddRule" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Thêm quy tắc</span>
+            </button>
+          </div>
+          <div id="manageRulesList" class="space-y-2.5 max-h-[520px] overflow-y-auto scrollbar-thin pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bulk Text Import Modal -->
+  <div id="modalBulkImport" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Dán nội dung công thức &amp; quy tắc tăng giảm</h3>
+        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700 rounded-lg" data-modal="modalBulkImport">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 text-sm">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 space-y-1">
+          <p class="font-bold">Dán trực tiếp công thức dạng tự nhiên (trộn chung nguyên liệu &amp; cách làm) hoặc JSON:</p>
+          <p>• Dòng tên món kết thúc bằng dấu hai chấm <code>:</code> (vd: <code>Trà dâu tây:</code>)</p>
+          <p>• Các dòng bên dưới bắt đầu bằng <code>-</code>: dòng có số lượng sẽ tự tính định lượng, có thể gắn nhãn <code>(ngọt 1)</code>, <code>(ngọt 2)</code>, <code>(chua)</code>, <code>(đá)</code>, <code>(nền)</code>; dòng không có số lượng là bước làm.</p>
+          <p>• Quy tắc tăng/giảm (tùy chọn): <code>QUYTAC: Tên | Nhóm | Từ khóa | Đối tượng (ngot/ngot1/ngot2/chua/da/nen) | Kiểu (*, +, =) | Giá trị</code></p>
+        </div>
+        <textarea id="bulkImportTextarea" rows="12" class="w-full p-3 rounded-xl border border-slate-200 font-mono text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Trà dâu tây:
+- 175 ml lục trà (nền)
+- 5ml tắc (chua)
+- 60 ml nước dâu (ngọt 2)
+- 2 pumb đường ( 5ml) (ngọt 1)
+- Khuấy đều
+- Cho đá gần đầy ly
+- 30 dâu lát
+- Ống hút nhỏ và muỗng nhựa"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+            <input id="bulkImportReplace" type="checkbox" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
+            <span>Thay thế toàn bộ dữ liệu hiện tại (bỏ chọn = gộp thêm)</span>
+          </label>
+          <button id="btnFillBulkExample" type="button" class="text-xs font-semibold text-amber-600 hover:underline">Điền mẫu ví dụ</button>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200" data-modal="modalBulkImport">Hủy</button>
+        <button id="btnConfirmBulkImport" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white">Áp dụng ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Dish Modal -->
+  <div id="modalDishForm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="dishModalTitle" class="font-bold text-slate-900">Thêm món mới</h3>
+        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700 rounded-lg" data-modal="modalDishForm">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="dishForm" class="p-5 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="dishFormId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên món *</label>
+            <input id="dishFormName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Vd: Trà Đào Cam Sả" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Danh mục</label>
+            <input id="dishFormCategory" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Vd: Trà trái cây" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Từ khóa tìm kiếm phụ (tùy chọn)</label>
+          <input id="dishFormAliases" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Vd: tdcs, tra dao" />
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label class="text-xs font-semibold text-slate-600">Các bước công thức &amp; cách làm (trộn chung theo thứ tự)</label>
+            <div class="flex items-center gap-2">
+              <button id="btnAddIngredientRow" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nguyên liệu
+              </button>
+              <button id="btnAddStepRow" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Bước làm
+              </button>
+            </div>
+          </div>
+          <div id="dishFormIngredients" class="space-y-2"></div>
+        </div>
+      </form>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200" data-modal="modalDishForm">Hủy</button>
+        <button id="btnSaveDishForm" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white">Lưu món</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Rule Modal -->
+  <div id="modalRuleForm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="ruleModalTitle" class="font-bold text-slate-900">Thêm quy tắc tăng giảm</h3>
+        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700 rounded-lg" data-modal="modalRuleForm">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="ruleForm" class="p-5 overflow-y-auto space-y-3.5 text-sm">
+        <input type="hidden" id="ruleFormId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên hiển thị *</label>
+            <input id="ruleFormName" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Vd: Ít ngọt (-30%)" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nhóm điều chỉnh *</label>
+            <input id="ruleFormGroup" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Vd: Ngọt, Chua, Đá" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Từ khóa nhận diện nhanh (cách nhau bởi dấu phẩy)</label>
+          <input id="ruleFormKeywords" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Vd: it ngot, giam ngot, it duong" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tác động lên nhóm</label>
+            <select id="ruleFormTarget" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ngot">Tất cả chất ngọt (ngot)</option>
+              <option value="ngot1">Ngọt 1 - ưu tiên 1 (ngot1)</option>
+              <option value="ngot2">Ngọt 2 - ưu tiên 2 (ngot2)</option>
+              <option value="chua">Chất chua (chua)</option>
+              <option value="da">Đá (da)</option>
+              <option value="nen">Nền / Trà / Cà phê (nen)</option>
+              <option value="khac">Khác (khac)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phép tính</label>
+            <select id="ruleFormOp" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="multiply">Nhân hệ số (×)</option>
+              <option value="add">Cộng / Trừ (+/-)</option>
+              <option value="set">Đặt cố định (=)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Giá trị *</label>
+            <input id="ruleFormValue" type="number" step="any" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="0.7 hoặc -10" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú hướng dẫn khi áp dụng (tùy chọn)</label>
+          <input id="ruleFormNote" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Vd: Bù thêm 10ml nước lọc nếu cần đủ ly" />
+        </div>
+      </form>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200" data-modal="modalRuleForm">Hủy</button>
+        <button id="btnSaveRuleForm" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Lưu quy tắc</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (replaces confirm()) -->
+  <div id="modalConfirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-5 space-y-4">
+      <h3 id="confirmTitle" class="font-bold text-slate-900 text-base">Xác nhận</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Hủy</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DEFAULT SAMPLE DATA (Pre-provided content)
+    // ==========================================
+    const DEFAULT_DISHES = [
+      {
+        id: 'tra-mang-cau',
+        name: 'Trà Mãng Cầu',
+        category: 'Size L',
+        aliases: 'tmc, mang cau',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 175, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 10, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Mãng cầu', amount: 100, unit: 'g', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút lớn và muỗng' }
+        ]
+      },
+      {
+        id: 'tra-oi-hong',
+        name: 'Trà Ổi Hồng',
+        category: 'Size L',
+        aliases: 'toh, oi hong',
+        items: [
+          { type: 'ingredient', name: 'Hồng trà', amount: 150, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 10, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Ổi & nước', amount: 120, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút lớn và muỗng' }
+        ]
+      },
+      {
+        id: 'tra-chanh-day',
+        name: 'Trà Chanh Dây',
+        category: 'Size L',
+        aliases: 'tcd, chanh day',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 175, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 0, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Chanh dây', amount: 80, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+        ]
+      },
+      {
+        id: 'tra-dau-tam',
+        name: 'Trà Dâu Tằm',
+        category: 'Size L',
+        aliases: 'tdt, dau tam',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 200, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 10, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Dâu tằm', amount: 60, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút lớn và muỗng' }
+        ]
+      },
+      {
+        id: 'tra-dau-tay',
+        name: 'Trà Dâu Tây',
+        category: 'Size L',
+        aliases: 'tra dau, dau tay',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 175, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 5, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Cốt dâu', amount: 60, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'ingredient', name: 'Topping dâu', amount: 30, unit: 'g', tag: 'khac' },
+          { type: 'step', text: 'Ống hút nhỏ và muỗng' }
+        ]
+      },
+      {
+        id: 'tra-atiso-chanh-day',
+        name: 'Trà Atiso Chanh Dây',
+        category: 'Size L',
+        aliases: 'atiso chanh day',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 175, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Nước atiso', amount: 20, unit: 'ml', tag: 'khac' },
+          { type: 'ingredient', name: 'Chanh dây', amount: 40, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'ingredient', name: 'Topping atiso', amount: 20, unit: 'g', tag: 'khac' },
+          { type: 'step', text: 'Ống hút nhỏ và muỗng' }
+        ]
+      },
+      {
+        id: 'tra-atiso-oi-hong',
+        name: 'Trà Atiso Ổi Hồng',
+        category: 'Size L',
+        aliases: 'atiso oi hong',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 175, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 5, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Nước atiso', amount: 20, unit: 'ml', tag: 'khac' },
+          { type: 'ingredient', name: 'Ổi & nước', amount: 60, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'ingredient', name: 'Topping atiso', amount: 20, unit: 'g', tag: 'khac' },
+          { type: 'step', text: 'Ống hút lớn và muỗng' }
+        ]
+      },
+      {
+        id: 'tra-atiso-kem-muoi',
+        name: 'Trà Atiso Kem Muối',
+        category: 'Size L',
+        aliases: 'atiso kem muoi',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 175, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 5, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Nước atiso', amount: 40, unit: 'ml', tag: 'khac' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'ingredient', name: 'Topping atiso', amount: 40, unit: 'g', tag: 'khac' },
+          { type: 'ingredient', name: 'Kem muối', amount: 40, unit: 'ml', tag: 'khac' },
+          { type: 'step', text: 'Ống hút nhỏ và muỗng' }
+        ]
+      },
+      {
+        id: 'kombucha-oi-hong',
+        name: 'Kombucha Ổi Hồng',
+        category: 'Size L',
+        aliases: 'kumbucha oi hong, kombucha',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 75, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Kumbucha', amount: 100, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Ổi & nước', amount: 80, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy nhẹ để giữ gas' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút lớn và muỗng' }
+        ]
+      },
+      {
+        id: 'kombucha-dau-tay',
+        name: 'Kombucha Dâu Tây',
+        category: 'Size L',
+        aliases: 'kumbucha dau tay, kombucha dau',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 75, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Kumbucha', amount: 100, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Cốt dâu', amount: 50, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy nhẹ để giữ gas' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'ingredient', name: 'Topping dâu', amount: 30, unit: 'g', tag: 'khac' },
+          { type: 'step', text: 'Ống hút nhỏ và muỗng' }
+        ]
+      },
+      {
+        id: 'kombucha-atiso',
+        name: 'Kombucha Atiso',
+        category: 'Size L',
+        aliases: 'kumbucha atiso',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 100, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Kumbucha', amount: 100, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Nước atiso', amount: 30, unit: 'ml', tag: 'khac' },
+          { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy nhẹ để giữ gas' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'ingredient', name: 'Topping atiso', amount: 30, unit: 'g', tag: 'khac' },
+          { type: 'step', text: 'Ống hút nhỏ và muỗng' }
+        ]
+      },
+      {
+        id: 'kombucha-dau-tam',
+        name: 'Kombucha Dâu Tằm',
+        category: 'Size L',
+        aliases: 'kumbucha dau tam',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 100, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Kumbucha', amount: 100, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 5, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Dâu tằm', amount: 60, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy nhẹ để giữ gas' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút lớn và muỗng' }
+        ]
+      },
+      {
+        id: 'cafe-den',
+        name: 'Cafe Đen',
+        category: 'Cà phê',
+        aliases: 'ca phe den, cf den',
+        sizes: {
+          M: [
+            { type: 'ingredient', name: 'Cafe', amount: 1, unit: 'double', tag: 'nen' },
+            { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ],
+          L: [
+            { type: 'ingredient', name: 'Cafe', amount: 1, unit: 'double', tag: 'nen' },
+            { type: 'ingredient', name: 'Đường', amount: 3, unit: 'pumb', tag: 'ngot1' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ]
+        }
+      },
+      {
+        id: 'cafe-sua',
+        name: 'Cafe Sữa',
+        category: 'Cà phê',
+        aliases: 'ca phe sua, cf sua, cfsd',
+        sizes: {
+          M: [
+            { type: 'ingredient', name: 'Cafe', amount: 1, unit: 'double', tag: 'nen' },
+            { type: 'ingredient', name: 'Sữa đặc', amount: 30, unit: 'ml', tag: 'ngot2' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ],
+          L: [
+            { type: 'ingredient', name: 'Cafe', amount: 1, unit: 'double', tag: 'nen' },
+            { type: 'ingredient', name: 'Sữa đặc', amount: 50, unit: 'ml', tag: 'ngot2' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ]
+        }
+      },
+      {
+        id: 'cafe-sua-tuoi',
+        name: 'Cafe Sữa Tươi',
+        category: 'Cà phê',
+        aliases: 'ca phe sua tuoi, cf sua tuoi',
+        sizes: {
+          M: [
+            { type: 'ingredient', name: 'Cafe', amount: 1, unit: 'double', tag: 'nen' },
+            { type: 'ingredient', name: 'Đường', amount: 3, unit: 'pumb', tag: 'ngot1' },
+            { type: 'ingredient', name: 'Sữa tươi', amount: 100, unit: 'ml', tag: 'khac' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ],
+          L: [
+            { type: 'ingredient', name: 'Cafe', amount: 1, unit: 'double', tag: 'nen' },
+            { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+            { type: 'ingredient', name: 'Sữa tươi', amount: 150, unit: 'ml', tag: 'khac' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ]
+        }
+      },
+      {
+        id: 'bac-siu',
+        name: 'Bạc Sỉu',
+        category: 'Cà phê',
+        aliases: 'bac xiu, bs',
+        sizes: {
+          M: [
+            { type: 'ingredient', name: 'Cà phê', amount: 1, unit: 'single', tag: 'nen' },
+            { type: 'ingredient', name: 'Sữa đặc', amount: 60, unit: 'ml', tag: 'ngot2' },
+            { type: 'ingredient', name: 'Nước sôi', amount: 50, unit: 'ml', tag: 'khac' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ],
+          L: [
+            { type: 'ingredient', name: 'Cà phê', amount: 1, unit: 'single', tag: 'nen' },
+            { type: 'ingredient', name: 'Sữa đặc', amount: 90, unit: 'ml', tag: 'ngot2' },
+            { type: 'ingredient', name: 'Nước sôi', amount: 50, unit: 'ml', tag: 'khac' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ]
+        }
+      },
+      {
+        id: 'cacao-sua',
+        name: 'Cacao Sữa',
+        category: 'Nhóm Bột',
+        aliases: 'ca cao sua, cacao',
+        sizes: {
+          M: [
+            { type: 'ingredient', name: 'Sữa đặc', amount: 40, unit: 'ml', tag: 'ngot2' },
+            { type: 'ingredient', name: 'Đường', amount: 1, unit: 'pumb', tag: 'ngot1' },
+            { type: 'ingredient', name: 'Bột cacao', amount: 7, unit: 'g', tag: 'nen' },
+            { type: 'step', text: 'Cho 1 ít nước sôi vào, đánh cho tan đều' },
+            { type: 'ingredient', name: 'Sữa tươi', amount: 20, unit: 'ml', tag: 'khac' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ],
+          L: [
+            { type: 'ingredient', name: 'Sữa đặc', amount: 60, unit: 'ml', tag: 'ngot2' },
+            { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+            { type: 'ingredient', name: 'Bột cacao', amount: 11, unit: 'g', tag: 'nen' },
+            { type: 'step', text: 'Cho 1 ít nước sôi vào, đánh cho tan đều' },
+            { type: 'ingredient', name: 'Sữa tươi', amount: 30, unit: 'ml', tag: 'khac' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ]
+        }
+      },
+      {
+        id: 'hong-tra-thach-no-kem-muoi',
+        name: 'Hồng Trà Thạch Nổ Kem Muối',
+        category: 'Size L',
+        aliases: 'h tra thach no k muoi, hong tra thach no, thach no kem muoi',
+        items: [
+          { type: 'ingredient', name: 'Hồng trà', amount: 200, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Đường', amount: 5, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'ingredient', name: 'Thạch nổ', amount: 40, unit: 'g', tag: 'khac' },
+          { type: 'ingredient', name: 'Kem muối', amount: 40, unit: 'ml', tag: 'khac' },
+          { type: 'step', text: 'Ống hút lớn (không muỗng)' }
+        ]
+      },
+      {
+        id: 'luc-tra-hong-tra',
+        name: 'Lục Trà / Hồng Trà',
+        category: 'Size L',
+        aliases: 'luc tra, hong tra, tra da',
+        items: [
+          { type: 'ingredient', name: 'Trà', amount: 300, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Đường', amount: 7, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+        ]
+      },
+      {
+        id: 'hong-tra-tac',
+        name: 'Hồng Trà Tắc',
+        category: 'Size L',
+        aliases: 'htt, hong tra tac',
+        items: [
+          { type: 'ingredient', name: 'Hồng trà', amount: 200, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 30, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+        ]
+      },
+      {
+        id: 'hong-tra-tac-mat-ong',
+        name: 'Hồng Trà Tắc Mật Ong',
+        category: 'Size L',
+        aliases: 'httmo, hong tra tac mat ong',
+        items: [
+          { type: 'ingredient', name: 'Hồng trà', amount: 200, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Tắc', amount: 30, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'ingredient', name: 'Mật ong', amount: 70, unit: 'ml', tag: 'ngot2' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+        ]
+      },
+      {
+        id: 'tra-dao-xoai-dam',
+        name: 'Trà Đào / Xoài Dầm',
+        category: 'Size L',
+        aliases: 'tra dao dam, tra xoai dam, tra dao, tra xoai',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 150, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Mứt', amount: 60, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Tắc', amount: 10, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Đường', amount: 6, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút nhỏ và muỗng' }
+        ]
+      },
+      {
+        id: 'tra-viet-quat-bac-ha',
+        name: 'Trà Việt Quất Bạc Hà',
+        category: 'Size L',
+        aliases: 'tvqbh, tra viet quat, viet quat bac ha',
+        items: [
+          { type: 'ingredient', name: 'Lục trà', amount: 150, unit: 'ml', tag: 'nen' },
+          { type: 'ingredient', name: 'Mứt việt quất', amount: 60, unit: 'ml', tag: 'ngot2' },
+          { type: 'ingredient', name: 'Bạc hà', amount: 10, unit: 'ml', tag: 'khac' },
+          { type: 'ingredient', name: 'Tắc', amount: 10, unit: 'ml', tag: 'chua' },
+          { type: 'ingredient', name: 'Đường', amount: 4, unit: 'pumb', tag: 'ngot1' },
+          { type: 'step', text: 'Khuấy đều' },
+          { type: 'step', text: 'Thêm đá' },
+          { type: 'step', text: 'Ống hút nhỏ và muỗng' }
+        ]
+      },
+      {
+        id: 'luc-tra-sua',
+        name: 'Lục Trà Sữa',
+        category: 'Trà sữa',
+        aliases: 'lts, luc tra sua',
+        sizes: {
+          M: [
+            { type: 'ingredient', name: 'Lục trà', amount: 160, unit: 'ml', tag: 'nen' },
+            { type: 'ingredient', name: 'Sữa đặc', amount: 55, unit: 'ml', tag: 'ngot2' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ],
+          L: [
+            { type: 'ingredient', name: 'Lục trà', amount: 250, unit: 'ml', tag: 'nen' },
+            { type: 'ingredient', name: 'Sữa đặc', amount: 80, unit: 'ml', tag: 'ngot2' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ]
+        }
+      },
+      {
+        id: 'hong-tra-sua',
+        name: 'Hồng Trà Sữa',
+        category: 'Trà sữa',
+        aliases: 'hts, hong tra sua',
+        sizes: {
+          M: [
+            { type: 'ingredient', name: 'Hồng trà', amount: 140, unit: 'ml', tag: 'nen' },
+            { type: 'ingredient', name: 'Sữa đặc', amount: 40, unit: 'ml', tag: 'ngot2' },
+            { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ],
+          L: [
+            { type: 'ingredient', name: 'Hồng trà', amount: 200, unit: 'ml', tag: 'nen' },
+            { type: 'ingredient', name: 'Sữa đặc', amount: 60, unit: 'ml', tag: 'ngot2' },
+            { type: 'ingredient', name: 'Đường', amount: 3, unit: 'pumb', tag: 'ngot1' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ]
+        }
+      },
+      {
+        id: 'matcha-latte',
+        name: 'Matcha Latte',
+        category: 'Nhóm Bột',
+        aliases: 'matcha, matcha latte',
+        sizes: {
+          M: [
+            { type: 'ingredient', name: 'Sữa đặc', amount: 20, unit: 'ml', tag: 'ngot2' },
+            { type: 'ingredient', name: 'Đường', amount: 2, unit: 'pumb', tag: 'ngot1' },
+            { type: 'ingredient', name: 'Bột matcha', amount: 3, unit: 'g', tag: 'nen' },
+            { type: 'step', text: 'Cho 1 ít nước sôi vào, đánh cho tan đều' },
+            { type: 'ingredient', name: 'Sữa tươi', amount: 70, unit: 'ml', tag: 'khac' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ],
+          L: [
+            { type: 'ingredient', name: 'Sữa đặc', amount: 30, unit: 'ml', tag: 'ngot2' },
+            { type: 'ingredient', name: 'Đường', amount: 3, unit: 'pumb', tag: 'ngot1' },
+            { type: 'ingredient', name: 'Bột matcha', amount: 4.5, unit: 'g', tag: 'nen' },
+            { type: 'step', text: 'Cho 1 ít nước sôi vào, đánh cho tan đều' },
+            { type: 'ingredient', name: 'Sữa tươi', amount: 100, unit: 'ml', tag: 'khac' },
+            { type: 'step', text: 'Khuấy đều' },
+            { type: 'step', text: 'Thêm đá' },
+            { type: 'step', text: 'Ống hút nhỏ (không muỗng)' }
+          ]
+        }
+      },
+      {"id": "cookie-da-xay", "name": "Cookie Đá Xay", "category": "Đá xay", "aliases": "oreo da xay, cookie", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 80, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Oreo", "amount": 3, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "cookie-pho-mai", "name": "Cookie Phô Mai", "category": "Đá xay", "aliases": "ritz, cookie pho mai", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 90, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bánh Ritz", "amount": 2, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Oreo", "amount": 2, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "cookie-bac-ha", "name": "Cookie Bạc Hà", "category": "Đá xay", "aliases": "bac ha cookie", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 80, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 70, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bạc hà", "amount": 20, "unit": "ml", "tag": "khac"}, {"type": "ingredient", "name": "Oreo", "amount": 2, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "coffee-da-xay", "name": "Coffee Đá Xay", "category": "Đá xay", "aliases": "ca phe da xay, cf da xay", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 40, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 50, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Cà phê", "amount": 60, "unit": "ml", "tag": "nen"}, {"type": "ingredient", "name": "Syrup", "amount": 30, "unit": "ml", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "chocolate-da-xay", "name": "Chocolate Đá Xay", "category": "Đá xay", "aliases": "choco da xay, cacao da xay", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 120, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột cacao", "amount": 12, "unit": "g", "tag": "nen"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "mint-choco", "name": "Mint Choco", "category": "Đá xay", "aliases": "mint choco, bac ha socola", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 80, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 110, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột cacao", "amount": 12, "unit": "g", "tag": "nen"}, {"type": "ingredient", "name": "Bạc hà", "amount": 20, "unit": "ml", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "matcha-da-xay", "name": "Matcha Đá Xay", "category": "Đá xay", "aliases": "matcha da xay", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 110, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột matcha", "amount": 10, "unit": "g", "tag": "nen"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "matcha-cookie", "name": "Matcha Cookie", "category": "Đá xay", "aliases": "matcha oreo", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 90, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột matcha", "amount": 10, "unit": "g", "tag": "nen"}, {"type": "ingredient", "name": "Oreo", "amount": 2, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "matcha-pho-mai", "name": "Matcha Phô Mai", "category": "Đá xay", "aliases": "matcha ritz", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 100, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột matcha", "amount": 10, "unit": "g", "tag": "nen"}, {"type": "ingredient", "name": "Bánh Ritz", "amount": 2, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "matcha-choco", "name": "Matcha Choco", "category": "Đá xay", "aliases": "matcha cacao", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 110, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột matcha", "amount": 8, "unit": "g", "tag": "nen"}, {"type": "ingredient", "name": "Bột cacao", "amount": 6, "unit": "g", "tag": "nen"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-chuoi", "name": "Sinh Tố Chuối", "category": "Sinh tố", "aliases": "chuoi, st chuoi", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 30, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 70, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Chuối", "amount": 150, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 275, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-chuoi-dao", "name": "Sinh Tố Chuối Đào", "category": "Sinh tố", "aliases": "chuoi dao, st chuoi dao", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 70, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 60, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Chuối", "amount": 120, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Mứt đào", "amount": 40, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 250, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-chuoi-oreo", "name": "Sinh Tố Chuối Oreo", "category": "Sinh tố", "aliases": "chuoi oreo", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 80, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 70, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Chuối", "amount": 120, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Oreo", "amount": 2, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 250, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-chuoi-pho-mai", "name": "Sinh Tố Chuối Phô Mai", "category": "Sinh tố", "aliases": "chuoi ritz, chuoi pho mai", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 80, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 80, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Chuối", "amount": 120, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Bánh Ritz", "amount": 2, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 250, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-chuoi-choco", "name": "Sinh Tố Chuối Choco", "category": "Sinh tố", "aliases": "chuoi cacao, chuoi choco", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 80, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 90, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Chuối", "amount": 120, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Bột cacao", "amount": 5, "unit": "g", "tag": "nen"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 250, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-bo", "name": "Sinh Tố Bơ", "category": "Sinh tố", "aliases": "bo, st bo", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 100, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bơ", "amount": 120, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 250, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-bo-chuoi", "name": "Sinh Tố Bơ Chuối", "category": "Sinh tố", "aliases": "bo chuoi", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 50, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 90, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bơ", "amount": 120, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Chuối", "amount": 50, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 250, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-bo-cookie", "name": "Sinh Tố Bơ Cookie", "category": "Sinh tố", "aliases": "bo cookie, bo oreo", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 90, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bơ", "amount": 120, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Oreo", "amount": 2, "unit": "bánh", "tag": "khac"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 250, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-bo-viet-quat", "name": "Sinh Tố Bơ Việt Quất", "category": "Sinh tố", "aliases": "bo viet quat", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 70, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bơ", "amount": 120, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Việt quất", "amount": 40, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 250, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-dau", "name": "Sinh Tố Dâu", "category": "Sinh tố", "aliases": "st dau, dau xay", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 0, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Dâu trái", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Nước dâu", "amount": 70, "unit": "ml", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 275, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-mang-cau", "name": "Sinh Tố Mãng Cầu", "category": "Sinh tố", "aliases": "st mang cau, mang cau xay", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 0, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Mãng cầu lấy ít nước", "amount": 270, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 275, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-xoai", "name": "Sinh Tố Xoài", "category": "Sinh tố", "aliases": "st xoai, xoai xay", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 30, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Mứt xoài", "amount": 80, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Tắc", "amount": 10, "unit": "ml", "tag": "chua"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {"id": "sinh-to-viet-quat", "name": "Sinh Tố Việt Quất", "category": "Sinh tố", "aliases": "st viet quat, viet quat xay", "keepLiquidVolume": true, "items": [{"type": "ingredient", "name": "Sữa tươi", "amount": 100, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Sữa đặc", "amount": 30, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Mứt việt quất", "amount": 80, "unit": "g", "tag": "ngot2"}, {"type": "ingredient", "name": "Tắc", "amount": 10, "unit": "ml", "tag": "chua"}, {"type": "ingredient", "name": "Bột frappe", "amount": 5, "unit": "g", "tag": "khac"}, {"type": "ingredient", "name": "Đá viên", "amount": 300, "unit": "g", "tag": "da"}, {"type": "step", "text": "Xay máy chế độ số 1"}, {"type": "step", "text": "Ống hút nhỏ và muỗng"}]},
+      {
+        "id": "soda-viet-quat-bac-ha",
+        "name": "Soda Việt Quất Bạc Hà",
+        "category": "Soda",
+        "aliases": "soda viet quat, viet quat bac ha",
+        "items": [
+          { "type": "ingredient", "name": "Việt quất", "amount": 60, "unit": "ml", "tag": "ngot2" },
+          { "type": "ingredient", "name": "Bạc hà", "amount": 10, "unit": "ml", "tag": "khac" },
+          { "type": "ingredient", "name": "Tắc", "amount": 10, "unit": "ml", "tag": "chua" },
+          { "type": "step", "text": "Khuấy đều (trước khi cho soda để giữ gas)" },
+          { "type": "step", "text": "Thêm đá" },
+          { "type": "ingredient", "name": "Soda", "amount": 330, "unit": "ml", "tag": "nen" },
+          { "type": "step", "text": "Ống hút nhỏ và muỗng" }
+        ]
+      },
+      {
+        "id": "soda-chanh-day",
+        "name": "Soda Chanh Dây",
+        "category": "Soda",
+        "aliases": "soda chanh day",
+        "items": [
+          { "type": "ingredient", "name": "Chanh dây", "amount": 80, "unit": "ml", "tag": "ngot2" },
+          { "type": "ingredient", "name": "Đường", "amount": 4, "unit": "pumb", "tag": "ngot1" },
+          { "type": "step", "text": "Khuấy đều (trước khi cho soda để giữ gas)" },
+          { "type": "step", "text": "Thêm đá" },
+          { "type": "ingredient", "name": "Soda", "amount": 330, "unit": "ml", "tag": "nen" },
+          { "type": "step", "text": "Ống hút nhỏ (không muỗng)" }
+        ]
+      },
+      {
+        "id": "sam-dua-sua",
+        "name": "Sâm Dứa Sữa",
+        "category": "Size L",
+        "aliases": "sam dua sua, sam dua",
+        "items": [
+          { "type": "ingredient", "name": "Sâm dứa", "amount": 60, "unit": "ml", "tag": "ngot2" },
+          { "type": "ingredient", "name": "Sữa đặc", "amount": 50, "unit": "ml", "tag": "ngot2" },
+          { "type": "ingredient", "name": "Nước nóng", "amount": 100, "unit": "ml", "tag": "khac" },
+          { "type": "step", "text": "Khuấy đều" },
+          { "type": "step", "text": "Thêm đá" },
+          { "type": "step", "text": "Ống hút nhỏ (không muỗng)" }
+        ]
+      },
+      {
+        "id": "sua-tuoi-tran-chau-duong-den",
+        "name": "Sữa Tươi Trân Châu Đường Đen",
+        "category": "Size L",
+        "aliases": "sua tuoi tran chau duong den, sttcdd, tran chau duong den, sua tuoi duong den",
+        "items": [
+          { "type": "step", "text": "Lấy ca 500 ml, cho vào:" },
+          { "type": "ingredient", "name": "Sữa đặc", "amount": 25, "unit": "ml", "tag": "ngot2" },
+          { "type": "ingredient", "name": "Đường đen", "amount": 15, "unit": "ml", "tag": "ngot2" },
+          { "type": "ingredient", "name": "Sữa tươi", "amount": 250, "unit": "ml", "tag": "khac" },
+          { "type": "step", "text": "Khuấy đều hỗn hợp trong ca 500 ml" },
+          { "type": "ingredient", "name": "Đường đen (vẽ quanh ly size lớn)", "amount": 10, "unit": "ml", "tag": "khac" },
+          { "type": "step", "text": "Lấy ly size lớn, dùng 10 ml đường đen vẽ quanh ly" },
+          { "type": "step", "text": "Đổ hỗn hợp trong ca 500 ml vào ly" },
+          { "type": "step", "text": "Thêm đá" },
+          { "type": "ingredient", "name": "Trân châu đen", "amount": 1, "unit": "vá", "tag": "khac" },
+          { "type": "step", "text": "Ống hút lớn (không muỗng)" }
+        ]
+      }
+    ];
+
+    const DEFAULT_RULES = [
+      {
+        id: 'sweet-30',
+        name: 'Giảm 30% (-2 pumb)',
+        group: 'Ngọt',
+        keywords: '30% duong, 30 duong, 30%, it ngot, giam ngot, it duong',
+        target: 'ngot',
+        op: 'multiply',
+        value: 0.7,
+        sugarDeltaPumb: -2,
+        note: 'Nhóm có đường: trừ 2 pumb đường. Nhóm không đường: giảm 30% chất tạo ngọt.'
+      },
+      {
+        id: 'sweet-50',
+        name: 'Giảm 50% (-4 pumb)',
+        group: 'Ngọt',
+        keywords: '50% duong, 50 duong, 50%, ngot vua, nua ngot, rat it ngot',
+        target: 'ngot',
+        op: 'multiply',
+        value: 0.5,
+        sugarDeltaPumb: -4,
+        note: 'Nhóm có đường: trừ 4 pumb đường. Nhóm không đường: giảm 50% chất tạo ngọt.'
+      },
+      {
+        id: 'sweet-zero',
+        name: '0% đường (Không đường)',
+        group: 'Ngọt',
+        keywords: '0% duong, 0 duong, 0%, khong duong, khong ngot',
+        target: 'ngot',
+        op: 'set',
+        value: 0,
+        sugarSetPumb: 0,
+        note: 'Nhóm có đường: 0 pumb đường. Nhóm không đường: bỏ chất tạo ngọt.'
+      },
+      {
+        id: 'sweet-more-30',
+        name: 'Thêm ngọt (+2 pumb)',
+        group: 'Ngọt',
+        keywords: 'tang ngot, them ngot, them duong, tang 30%',
+        target: 'ngot',
+        op: 'multiply',
+        value: 1.3,
+        sugarDeltaPumb: 2,
+        note: 'Nhóm có đường: cộng 2 pumb đường. Nhóm không đường: tăng 30% chất tạo ngọt.'
+      },
+      {
+        id: 'sweet-more-50',
+        name: 'Ngọt nhiều / 100% (+4 pumb)',
+        group: 'Ngọt',
+        keywords: 'them ngot nhieu, tang ngot nhieu, ngot nhieu, 100% duong, 100 duong, 100%, ngot 100',
+        target: 'ngot',
+        op: 'multiply',
+        value: 1.5,
+        sugarDeltaPumb: 4,
+        note: 'Nhóm có đường: cộng 4 pumb đường. Nhóm không đường: tăng 50% chất tạo ngọt.'
+      },
+      {
+        id: 'sour-less-50',
+        name: 'Giảm chua (-50%)',
+        group: 'Chua',
+        keywords: 'it chua, giam chua, it chanh',
+        target: 'chua',
+        op: 'multiply',
+        value: 0.5,
+        note: 'Giảm một nửa nước cốt chanh/chanh dây.'
+      },
+      {
+        id: 'sour-more-5',
+        name: 'Tăng chua (+5ml)',
+        group: 'Chua',
+        keywords: 'tang chua, chua nhieu, them chua, them chanh',
+        target: 'chua',
+        op: 'add',
+        value: 5,
+        note: 'Cộng thêm 5ml cốt chanh/tắc/chanh dây.'
+      },
+      {
+        id: 'ice-less',
+        name: 'Ít đá (-30%)',
+        group: 'Đá',
+        keywords: 'it da, giam da',
+        target: 'da',
+        op: 'multiply',
+        value: 0.7,
+        note: 'Giảm 30% đá; giữ nguyên cốt trà để không bị nhạt.'
+      },
+      {
+        id: 'ice-more',
+        name: 'Nhiều đá (+20%)',
+        group: 'Đá',
+        keywords: 'nhieu da, tang da, them da',
+        target: 'da',
+        op: 'multiply',
+        value: 1.2,
+        note: 'Tăng thêm 20% đá viên.'
+      },
+      {
+        id: 'base-strong',
+        name: 'Đậm vị (+20% cốt)',
+        group: 'Độ đậm',
+        keywords: 'dam vi, dam tra, dam ca phe, tang dam',
+        target: 'nen',
+        op: 'multiply',
+        value: 1.2,
+        note: 'Tăng 20% cốt trà hoặc cà phê nền.'
+      },
+      {
+        id: 'no-milk-water',
+        name: 'Không sữa (thay nước lọc)',
+        group: 'Sữa',
+        keywords: 'khong sua, bo sua, thay nuoc loc, khong dung sua',
+        target: 'no_milk',
+        op: 'set',
+        value: 0,
+        note: 'Thay toàn bộ Sữa đặc và Sữa tươi bằng Nước lọc với tổng thể tích tương đương.'
+      }
+    ];
+
+    const STORAGE_KEY = 'quick_recipe_3s_data_v21';
+
+    function getDishItemsForSize(dish, size) {
+      if (dish.sizes) {
+        return dish.sizes[size] || dish.sizes.M || dish.sizes.L || [];
+      }
+      return dish.items || [];
+    }
+
+    function normalizeDish(dish) {
+      if (dish.sizes || Array.isArray(dish.items)) return dish;
+      const items = [];
+      if (Array.isArray(dish.ingredients)) {
+        dish.ingredients.forEach(i => items.push({ type: 'ingredient', ...i }));
+      }
+      if (dish.steps && String(dish.steps).trim()) {
+        items.push({ type: 'step', text: String(dish.steps).trim() });
+      }
+      return {
+        id: dish.id,
+        name: dish.name,
+        category: dish.category || 'Món',
+        aliases: dish.aliases || '',
+        items
+      };
+    }
+
+    // ==========================================
+    // 2. STATE MANAGEMENT
+    // ==========================================
+    const TOPPING_OPTIONS = [
+      { id: 'tp-tc-trang', name: 'Trân châu trắng', keywords: 'tran chau trang', needsLargeStraw: true, needsSpoon: false },
+      { id: 'tp-tc-den', name: 'Trân châu đen', keywords: 'tran chau den', needsLargeStraw: true, needsSpoon: false },
+      { id: 'tp-tc-olong', name: 'Trân châu ôlong', keywords: 'tran chau olong, tran chau o long', needsLargeStraw: true, needsSpoon: false },
+      { id: 'tp-thach-no', name: 'Thạch nổ củ năng', keywords: 'thach no cu nang, thach no', needsLargeStraw: true, needsSpoon: false },
+      { id: 'tp-banh-flan', name: 'Bánh flan', keywords: 'banh flan, flan', needsLargeStraw: false, needsSpoon: true }
+    ];
+
+    let state = {
+      dishes: [],
+      rules: [],
+      selectedDishId: null,
+      selectedSize: 'M',
+      selectedCategory: 'Tất cả',
+      activeRuleIdsByGroup: {}, // { 'Ngọt': 'sweet-less-30', ... }
+      selectedToppings: [],
+      searchQuery: '',
+      activeTab: 'lookup'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.dishes) && parsed.dishes.length > 0) {
+            state.dishes = parsed.dishes;
+          }
+          if (Array.isArray(parsed.rules)) {
+            state.rules = parsed.rules;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+      if (!state.dishes.length) state.dishes = structuredClone(DEFAULT_DISHES);
+      state.dishes = state.dishes.map(normalizeDish);
+      if (!state.rules.length) state.rules = structuredClone(DEFAULT_RULES);
+      state.selectedDishId = state.dishes[0]?.id || null;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          dishes: state.dishes,
+          rules: state.rules
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // ==========================================
+    // 3. VIETNAMESE NORMALIZATION & FAST PARSER
+    // ==========================================
+    function normalizeVN(str) {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function editDistance(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      if (Math.abs(m - n) > 3) return Math.abs(m - n);
+      const dp = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        let prev = dp[0];
+        dp[0] = i;
+        for (let j = 1; j <= n; j++) {
+          const temp = dp[j];
+          if (a[i - 1] === b[j - 1]) {
+            dp[j] = prev;
+          } else {
+            dp[j] = 1 + Math.min(prev, dp[j], dp[j - 1]);
+          }
+          prev = temp;
+        }
+      }
+      return dp[n];
+    }
+
+    function fuzzyWordMatch(token, words) {
+      if (!token || token.length < 3) return 0;
+      const maxDist = token.length >= 5 ? 2 : 1;
+      let bestDist = Infinity;
+      for (const w of words) {
+        if (!w || w.length < 2) continue;
+        const d = editDistance(token, w);
+        if (d < bestDist) bestDist = d;
+        if (bestDist === 1) break;
+      }
+      return bestDist <= maxDist ? bestDist : 0;
+    }
+
+    function parseQueryAndMatch(rawQuery) {
+      const t0 = performance.now();
+      const normQuery = normalizeVN(rawQuery);
+      const matchedRules = [];
+      const matchedToppings = [];
+      let remainingText = normQuery;
+      let detectedSize = null;
+
+      // Detect topping keywords (multi-select, longest match first)
+      const toppingPairs = [];
+      TOPPING_OPTIONS.forEach(tp => {
+        tp.keywords.split(',').map(k => normalizeVN(k)).filter(Boolean).forEach(kw => {
+          toppingPairs.push({ kw, tp });
+        });
+      });
+      toppingPairs.sort((a, b) => b.kw.length - a.kw.length);
+      for (const item of toppingPairs) {
+        if (remainingText.includes(item.kw) && !matchedToppings.includes(item.tp.id)) {
+          matchedToppings.push(item.tp.id);
+          remainingText = remainingText.replace(item.kw, ' ').replace(/\s+/g, ' ').trim();
+        }
+      }
+
+      // Detect size keywords (size nhỏ / size M vs size lớn / size L)
+      const sizePatterns = [
+        { re: /\b(size nho|ly nho|co nho|size m)\b/, size: 'M' },
+        { re: /\b(size lon|ly lon|co lon|size l)\b/, size: 'L' },
+        { re: /\b(nho)\b/, size: 'M' },
+        { re: /\b(lon)\b/, size: 'L' }
+      ];
+      for (const sp of sizePatterns) {
+        if (sp.re.test(remainingText)) {
+          detectedSize = sp.size;
+          remainingText = remainingText.replace(sp.re, ' ').replace(/\s+/g, ' ').trim();
+          break;
+        }
+      }
+
+      // 1) Detect modifier keywords (exact phrase first, then fuzzy phrase fallback)
+      const sortedKeywordPairs = [];
+      state.rules.forEach(rule => {
+        const kws = (rule.keywords || '').split(',').map(k => normalizeVN(k)).filter(Boolean);
+        kws.forEach(kw => {
+          sortedKeywordPairs.push({ kw, rule });
+        });
+      });
+      sortedKeywordPairs.sort((a, b) => b.kw.length - a.kw.length);
+
+      const usedGroups = new Set();
+      for (const item of sortedKeywordPairs) {
+        if (remainingText.includes(item.kw) && !usedGroups.has(item.rule.group)) {
+          matchedRules.push(item.rule);
+          usedGroups.add(item.rule.group);
+          remainingText = remainingText.replace(item.kw, ' ').replace(/\s+/g, ' ').trim();
+        }
+      }
+
+      // Fuzzy pass for modifier keywords (catches 1-char typos like "it ngott", "giam chhua")
+      if (remainingText) {
+        const remWords = remainingText.split(' ').filter(Boolean);
+        for (const item of sortedKeywordPairs) {
+          if (usedGroups.has(item.rule.group) || item.kw.length < 5) continue;
+          const kwWordCount = item.kw.split(' ').length;
+          if (remWords.length < kwWordCount) continue;
+          for (let i = 0; i <= remWords.length - kwWordCount; i++) {
+            const slice = remWords.slice(i, i + kwWordCount).join(' ');
+            if (editDistance(slice, item.kw) <= 1) {
+              matchedRules.push(item.rule);
+              usedGroups.add(item.rule.group);
+              remainingText = remainingText.replace(slice, ' ').replace(/\s+/g, ' ').trim();
+              break;
+            }
+          }
+        }
+      }
+
+      // 2) Score dishes against remainingText (exact + token + fuzzy typo tolerance)
+      const dishSearchText = remainingText || normQuery;
+      const tokens = dishSearchText.split(' ').filter(Boolean);
+
+      const scoredDishes = state.dishes.map(dish => {
+        const nameNorm = normalizeVN(dish.name);
+        const aliasNorm = normalizeVN(dish.aliases || '');
+        const catNorm = normalizeVN(dish.category || '');
+        const combined = `${nameNorm} ${aliasNorm} ${catNorm}`;
+        const nameWords = nameNorm.split(' ').filter(Boolean);
+        const otherWords = `${aliasNorm} ${catNorm}`.split(' ').filter(Boolean);
+
+        let score = 0;
+        if (!dishSearchText) {
+          score = 1;
+        } else {
+          if (nameNorm === dishSearchText) score += 100;
+          else if (nameNorm.startsWith(dishSearchText)) score += 60;
+          else if (nameNorm.includes(dishSearchText)) score += 45;
+          else if (aliasNorm.includes(dishSearchText)) score += 40;
+          else if (dishSearchText.length >= 4 && editDistance(dishSearchText, nameNorm) <= 2) score += 30;
+
+          let matchedTokens = 0;
+          tokens.forEach(tk => {
+            if (nameNorm.includes(tk)) {
+              score += 12;
+              matchedTokens++;
+            } else if (combined.includes(tk)) {
+              score += 6;
+              matchedTokens++;
+            } else {
+              const nameFuzzy = fuzzyWordMatch(tk, nameWords);
+              if (nameFuzzy > 0) {
+                score += nameFuzzy === 1 ? 8 : 4;
+                matchedTokens++;
+              } else {
+                const otherFuzzy = fuzzyWordMatch(tk, otherWords);
+                if (otherFuzzy > 0) {
+                  score += otherFuzzy === 1 ? 4 : 2;
+                  matchedTokens++;
+                }
+              }
+            }
+          });
+          if (tokens.length > 0 && matchedTokens === tokens.length) {
+            score += 25;
+          }
+        }
+        return { dish, score };
+      });
+
+      const filteredDishes = dishSearchText
+        ? scoredDishes.filter(x => x.score > 0).sort((a, b) => b.score - a.score)
+        : scoredDishes;
+
+      const t1 = performance.now();
+      return {
+        matchedRules,
+        matchedToppings,
+        detectedSize,
+        filteredDishes: filteredDishes.map(x => x.dish),
+        elapsedMs: Math.max(1, Math.round(t1 - t0))
+      };
+    }
+
+    // ==========================================
+    // 4. RECIPE CALCULATION ENGINE
+    // ==========================================
+    function formatNum(n) {
+      if (Number.isInteger(n)) return String(n);
+      return Number(n.toFixed(1)).toString();
+    }
+
+    function isPumbUnit(unit) {
+      return /pumb|pump/i.test(unit || '');
+    }
+
+    function applyRuleOp(current, op, value, unit, tag) {
+      let next = current;
+      if (op === 'multiply') {
+        next = current * Number(value);
+      } else if (op === 'add') {
+        next = current + Number(value);
+      } else if (op === 'set') {
+        next = Number(value);
+      }
+      next = Math.max(0, next);
+      if (isPumbUnit(unit) && (tag === 'ngot' || tag === 'ngot1' || tag === 'ngot2')) {
+        next = Math.round(next);
+      }
+      return next;
+    }
+
+    function calculateAdjustedRecipe(dish, activeRules) {
+      if (!dish) return [];
+      const items = getDishItemsForSize(normalizeDish(dish), state.selectedSize);
+      const working = items.map(item => {
+        if (item.type === 'step') return { type: 'step', text: item.text };
+        const base = Number(item.amount) || 0;
+        return {
+          type: 'ingredient',
+          ...item,
+          finalAmount: base,
+          applied: []
+        };
+      });
+
+      activeRules.forEach(rule => {
+        if (rule.target === 'ngot') {
+          const hasSugarGroup = working.some(
+            x => x.type === 'ingredient' && (x.tag === 'ngot1' || isPumbUnit(x.unit) || normalizeVN(x.name).includes('duong'))
+          );
+          const sugarItems = working.filter(
+            x => x.type === 'ingredient' && (x.tag === 'ngot1' || isPumbUnit(x.unit) || normalizeVN(x.name).includes('duong'))
+          );
+          const nonSugarSweeteners = working.filter(
+            x => x.type === 'ingredient' && (x.tag === 'ngot2' || x.tag === 'ngot') && !sugarItems.includes(x)
+          );
+
+          if (hasSugarGroup) {
+            // Nhóm có đường
+            if (typeof rule.sugarDeltaPumb === 'number') {
+              sugarItems.forEach(item => {
+                item.finalAmount = Math.max(0, item.finalAmount + rule.sugarDeltaPumb);
+                item.applied.push(`${rule.name} (Nhóm có đường)`);
+              });
+            } else if (typeof rule.sugarSetPumb === 'number') {
+              sugarItems.forEach(item => {
+                item.finalAmount = rule.sugarSetPumb;
+                item.applied.push(`${rule.name} (Nhóm có đường)`);
+              });
+            } else {
+              sugarItems.forEach(item => {
+                item.finalAmount = applyRuleOp(item.finalAmount, rule.op, rule.value, item.unit, item.tag);
+                item.applied.push(isPumbUnit(item.unit) ? `${rule.name} (Nhóm có đường, làm tròn pumb)` : `${rule.name} (Nhóm có đường)`);
+              });
+            }
+          } else {
+            // Nhóm không có đường: tăng/giảm trực tiếp vào các chất tạo ngọt trong công thức
+            let sweetDelta = 0;
+            nonSugarSweeteners.forEach(item => {
+              const before = item.finalAmount;
+              const after = applyRuleOp(before, rule.op, rule.value, item.unit, item.tag);
+              item.finalAmount = after;
+              sweetDelta += (after - before);
+              item.applied.push(`${rule.name} (Nhóm không đường)`);
+            });
+            // Nhóm máy xay (keepLiquidVolume): bù trừ vào Sữa tươi để giữ tổng thể tích chất lỏng không đổi
+            if (dish.keepLiquidVolume && Math.abs(sweetDelta) > 0.001) {
+              const suaTuoi = working.find(x => x.type === 'ingredient' && normalizeVN(x.name) === 'sua tuoi');
+              if (suaTuoi) {
+                const comp = -sweetDelta;
+                suaTuoi.finalAmount = Math.max(0, Math.round((suaTuoi.finalAmount + comp) * 10) / 10);
+                const sign = comp >= 0 ? '+' : '';
+                suaTuoi.applied.push(`Bù thể tích chất lỏng (${sign}${formatNum(comp)}${suaTuoi.unit})`);
+              }
+            }
+          }
+        } else if (rule.target === 'no_milk') {
+          let replacedVol = 0;
+          let milkUnit = 'g';
+          let firstMilkIdx = -1;
+          working.forEach((item, idx) => {
+            if (item.type === 'ingredient') {
+              const nm = normalizeVN(item.name);
+              if (nm === 'sua tuoi' || nm === 'sua dac') {
+                if (firstMilkIdx === -1) {
+                  firstMilkIdx = idx;
+                  milkUnit = item.unit || 'g';
+                }
+                replacedVol += item.finalAmount;
+                item.finalAmount = 0;
+                item.applied.push('Thay bằng nước lọc');
+              }
+            }
+          });
+          if (replacedVol > 0 && firstMilkIdx !== -1) {
+            working.splice(firstMilkIdx, 0, {
+              type: 'ingredient',
+              name: 'Nước lọc',
+              amount: 0,
+              unit: milkUnit,
+              tag: 'khac',
+              finalAmount: replacedVol,
+              applied: ['Thay thế Sữa đặc + Sữa tươi giữ nguyên thể tích']
+            });
+          }
+        } else {
+          working.forEach(item => {
+            if (item.type === 'ingredient' && item.tag === rule.target) {
+              item.finalAmount = applyRuleOp(item.finalAmount, rule.op, rule.value, item.unit, item.tag);
+              item.applied.push(isPumbUnit(item.unit) ? `${rule.name} (làm tròn pumb)` : rule.name);
+            }
+          });
+        }
+      });
+
+      let result = working.map(item => {
+        if (item.type === 'step') return item;
+        return {
+          ...item,
+          delta: item.finalAmount - (Number(item.amount) || 0)
+        };
+      });
+
+      // Insert selected toppings right after "Thêm đá" and before "Kem muối"
+      if (state.selectedToppings.length > 0) {
+        const activeTpObjs = state.selectedToppings
+          .map(id => TOPPING_OPTIONS.find(t => t.id === id))
+          .filter(Boolean);
+
+        const toppingRows = activeTpObjs.map(tp => ({
+          type: 'step',
+          isTopping: true,
+          text: `Thêm topping: ${tp.name}`
+        }));
+
+        let insertIdx = result.findIndex(x => x.type === 'step' && normalizeVN(x.text).includes('them da'));
+        if (insertIdx !== -1) {
+          insertIdx += 1; // right after "Thêm đá"
+        } else {
+          const kemIdx = result.findIndex(x => x.type === 'ingredient' && normalizeVN(x.name).includes('kem muoi'));
+          insertIdx = kemIdx !== -1 ? kemIdx : Math.max(0, result.length - 1);
+        }
+        result.splice(insertIdx, 0, ...toppingRows);
+
+        // Upgrade final straw/spoon step if needed by added toppings
+        const needLarge = activeTpObjs.some(t => t.needsLargeStraw);
+        const needSpoon = activeTpObjs.some(t => t.needsSpoon);
+        const lastIdx = result.length - 1;
+        if (lastIdx >= 0 && result[lastIdx].type === 'step' && normalizeVN(result[lastIdx].text).includes('ong hut')) {
+          let strawTxt = result[lastIdx].text;
+          if (needLarge && strawTxt.includes('nhỏ')) {
+            strawTxt = strawTxt.replace('nhỏ', 'lớn');
+          }
+          if (needSpoon && strawTxt.includes('(không muỗng)')) {
+            strawTxt = strawTxt.replace(' (không muỗng)', ' và muỗng');
+          }
+          result[lastIdx] = { ...result[lastIdx], text: strawTxt };
+        }
+      }
+
+      return result;
+    }
+
+    function getActiveRules() {
+      return Object.values(state.activeRuleIdsByGroup)
+        .map(id => state.rules.find(r => r.id === id))
+        .filter(Boolean);
+    }
+
+    // ==========================================
+    // 5. UI RENDERING
+    // ==========================================
+    const TAG_LABELS = {
+      ngot: { label: 'Ngọt', cls: 'bg-amber-100 text-amber-800' },
+      ngot1: { label: 'Ngọt 1', cls: 'bg-amber-100 text-amber-800' },
+      ngot2: { label: 'Ngọt 2', cls: 'bg-yellow-100 text-yellow-800' },
+      chua: { label: 'Chua', cls: 'bg-lime-100 text-lime-800' },
+      da: { label: 'Đá', cls: 'bg-sky-100 text-sky-800' },
+      nen: { label: 'Cốt/Nền', cls: 'bg-orange-100 text-orange-800' },
+      khac: { label: 'Khác', cls: 'bg-slate-100 text-slate-600' }
+    };
+
+    function renderAll() {
+      document.getElementById('dishCountBadge').textContent = state.dishes.length;
+      if (state.activeTab === 'lookup') {
+        renderLookupView();
+      } else {
+        renderManageView();
+      }
+      lucide.createIcons();
+    }
+
+    function renderLookupView() {
+      const { filteredDishes, elapsedMs } = parseQueryAndMatch(state.searchQuery);
+      document.getElementById('speedText').textContent = `${(elapsedMs / 1000).toFixed(3)}s (${elapsedMs}ms)`;
+
+      // Categories
+      const categories = ['Tất cả', ...new Set(state.dishes.map(d => d.category).filter(Boolean))];
+      if (!categories.includes(state.selectedCategory)) state.selectedCategory = 'Tất cả';
+
+      const catRow = document.getElementById('categoryFilterRow');
+      catRow.innerHTML = categories.map(cat => {
+        const active = cat === state.selectedCategory;
+        return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      // Apply category filter on top of search filter
+      const visibleDishes = state.selectedCategory === 'Tất cả'
+        ? filteredDishes
+        : filteredDishes.filter(d => d.category === state.selectedCategory);
+
+      document.getElementById('matchingCount').textContent = visibleDishes.length;
+      const activeModCount = Object.keys(state.activeRuleIdsByGroup).length + state.selectedToppings.length;
+      const modBadge = document.getElementById('activeModifierCountBadge');
+      if (modBadge) {
+        modBadge.textContent = activeModCount;
+        modBadge.classList.toggle('hidden', activeModCount === 0);
+      }
+
+      if (visibleDishes.length > 0 && !visibleDishes.some(d => d.id === state.selectedDishId)) {
+        state.selectedDishId = visibleDishes[0].id;
+      }
+
+      const pillsContainer = document.getElementById('dishPillsContainer');
+      if (visibleDishes.length === 0) {
+        pillsContainer.innerHTML = `<p class="text-xs text-slate-500 py-1">Không tìm thấy món phù hợp. Hãy thử từ khóa khác hoặc thêm món mới ở tab <strong>Dữ liệu &amp; Quy tắc</strong>.</p>`;
+      } else {
+        pillsContainer.innerHTML = visibleDishes.map(dish => {
+          const isSelected = dish.id === state.selectedDishId;
+          return `
+            <button type="button" data-dish-id="${escapeHtml(dish.id)}" class="dish-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all flex items-center gap-1.5 ${
+              isSelected
+                ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-amber-300 hover:bg-amber-50/50'
+            }">
+              <span>${escapeHtml(dish.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      renderModifierGroups();
+      renderRecipeCard();
+    }
+
+    function renderModifierGroups() {
+      const container = document.getElementById('modifierGroupsContainer');
+      const groups = [...new Set(state.rules.map(r => r.group))];
+
+      if (groups.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">Chưa có quy tắc tăng giảm nào.</p>`;
+        return;
+      }
+
+      container.innerHTML = groups.map(group => {
+        const rulesInGroup = state.rules.filter(r => r.group === group);
+        const activeId = state.activeRuleIdsByGroup[group] || '';
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">${escapeHtml(group)}</span>
+              ${activeId ? `<button type="button" data-clear-group="${escapeHtml(group)}" class="clear-group-btn text-[11px] font-semibold text-amber-600 hover:underline">Bỏ chọn</button>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${rulesInGroup.map(rule => {
+                const isActive = activeId === rule.id;
+                return `
+                  <button type="button" data-rule-id="${escapeHtml(rule.id)}" data-rule-group="${escapeHtml(group)}" class="rule-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                    isActive
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }">
+                    ${escapeHtml(rule.name)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('') + `
+        <div class="space-y-1.5 sm:col-span-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Topping thêm (sau đá, trước kem muối)</span>
+            ${state.selectedToppings.length ? `<button type="button" id="clearToppingsBtn" class="text-[11px] font-semibold text-amber-600 hover:underline">Bỏ chọn</button>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${TOPPING_OPTIONS.map(tp => {
+              const isActive = state.selectedToppings.includes(tp.id);
+              return `
+                <button type="button" data-topping-id="${escapeHtml(tp.id)}" class="topping-pill px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                  isActive
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }">
+                  + ${escapeHtml(tp.name)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRecipeCard() {
+      const card = document.getElementById('recipeCard');
+      const dish = state.dishes.find(d => d.id === state.selectedDishId);
+      if (!dish) {
+        card.innerHTML = `
+          <div class="p-8 text-center text-slate-500 space-y-2">
+            <i data-lucide="coffee" class="w-10 h-10 mx-auto text-slate-300"></i>
+            <p class="font-semibold text-slate-700">Chưa có món được chọn</p>
+            <p class="text-xs">Hãy chọn một món phía trên hoặc thêm công thức mới.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const activeRules = getActiveRules();
+      const calculated = calculateAdjustedRecipe(dish, activeRules);
+      const activeNotes = activeRules.map(r => r.note).filter(Boolean);
+
+      card.innerHTML = `
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-wrap items-start justify-between gap-3 bg-gradient-to-r from-amber-50/60 to-white">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              ${dish.sizes ? `
+                <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg">
+                  ${Object.keys(dish.sizes).map(sz => `
+                    <button type="button" data-size="${escapeHtml(sz)}" class="size-toggle-btn px-2.5 py-0.5 rounded-md text-xs font-bold transition-all ${state.selectedSize === sz ? 'bg-amber-500 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}">Size ${escapeHtml(sz)}</button>
+                  `).join('')}
+                </div>
+              ` : `
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${escapeHtml(dish.category || 'Món')}</span>
+              `}
+              ${activeRules.map(r => `
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white flex items-center gap-1">
+                  <span>${escapeHtml(r.name)}</span>
+                </span>
+              `).join('')}
+              ${state.selectedToppings.map(id => {
+                const tp = TOPPING_OPTIONS.find(t => t.id === id);
+                return tp ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">+ ${escapeHtml(tp.name)}</span>` : '';
+              }).join('')}
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(dish.name)}</h2>
+          </div>
+          <button id="btnCopyRecipe" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-2xs transition-colors">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Chép công thức</span>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Công thức &amp; Cách làm</h3>
+            <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              ${calculated.map((item, idx) => {
+                if (item.type === 'step') {
+                  if (item.isTopping) {
+                    return `
+                      <div class="px-4 py-2.5 bg-amber-50/60 flex items-center justify-between gap-2.5 text-amber-900 flash-update">
+                        <div class="flex items-center gap-2.5">
+                          <span class="w-5 h-5 rounded-full bg-amber-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                          <span class="text-sm font-bold">${escapeHtml(item.text)}</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Topping</span>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <div class="px-4 py-2.5 bg-slate-50/80 flex items-center gap-2.5 text-slate-700">
+                      <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                      <span class="text-sm font-medium italic">${escapeHtml(item.text)}</span>
+                    </div>
+                  `;
+                }
+                const isModified = Math.abs(item.delta) > 0.001;
+                const deltaSign = item.delta > 0 ? '+' : '';
+                const deltaClass = item.delta > 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-amber-700 bg-amber-50 border-amber-200';
+                const tagInfo = TAG_LABELS[item.tag] || TAG_LABELS.khac;
+                return `
+                  <div class="px-4 py-3 flex items-center justify-between gap-3 ${isModified ? 'bg-amber-50/30 flash-update' : 'bg-white'}">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                      <span class="w-5 h-5 mt-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="font-semibold text-slate-900 text-sm sm:text-base">${escapeHtml(item.name)}</span>
+                          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tagInfo.cls}">${tagInfo.label}</span>
+                        </div>
+                        ${isModified ? `
+                          <p class="text-xs text-slate-500 mt-0.5">
+                            Gốc: ${formatNum(item.amount)} ${escapeHtml(item.unit)} · ${escapeHtml(item.applied.join(', '))}
+                          </p>
+                        ` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      ${isModified ? `
+                        <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${deltaClass}">
+                          ${deltaSign}${formatNum(item.delta)} ${escapeHtml(item.unit)}
+                        </span>
+                      ` : ''}
+                      <div class="text-right min-w-[74px]">
+                        <span class="text-base sm:text-lg font-extrabold ${isModified ? 'text-amber-600' : 'text-slate-900'}">${formatNum(item.finalAmount)}</span>
+                        <span class="text-xs font-semibold text-slate-500 ml-0.5">${escapeHtml(item.unit)}</span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${activeNotes.length > 0 ? `
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1">
+              <div class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                <i data-lucide="info" class="w-4 h-4"></i>
+                <span>Lưu ý điều chỉnh</span>
+              </div>
+              <ul class="text-xs sm:text-sm text-emerald-900 list-disc list-inside space-y-0.5">
+                ${activeNotes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('btnCopyRecipe')?.addEventListener('click', () => copyRecipeText(dish, calculated, activeRules));
+    }
+
+    function renderManageView() {
+      document.getElementById('manageDishCount').textContent = state.dishes.length;
+      document.getElementById('manageRuleCount').textContent = state.rules.length;
+
+      const dishesList = document.getElementById('manageDishesList');
+      dishesList.innerHTML = state.dishes.map(d => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm text-slate-900">${escapeHtml(d.name)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">${escapeHtml(d.category || 'Món')}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 truncate">
+              ${getDishItemsForSize(d, 'M').map(i => i.type === 'step' ? i.text : `${i.amount}${i.unit} ${i.name}`).join(' · ')}
+            </p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-edit-dish="${escapeHtml(d.id)}" class="edit-dish-btn p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70" title="Sửa">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-del-dish="${escapeHtml(d.id)}" class="del-dish-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Xóa">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('') || `<p class="text-xs text-slate-500">Chưa có món nào.</p>`;
+
+      const rulesList = document.getElementById('manageRulesList');
+      rulesList.innerHTML = state.rules.map(r => {
+        const opText = r.op === 'multiply' ? `× ${r.value}` : r.op === 'add' ? `${Number(r.value) >= 0 ? '+' : ''}${r.value}` : `= ${r.value}`;
+        const tagInfo = TAG_LABELS[r.target] || TAG_LABELS.khac;
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-slate-900">${escapeHtml(r.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700">${escapeHtml(r.group)}</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${tagInfo.cls}">${tagInfo.label} ${opText}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1 truncate">Từ khóa: ${escapeHtml(r.keywords || '—')}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-rule="${escapeHtml(r.id)}" class="edit-rule-btn p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70" title="Sửa">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button type="button" data-del-rule="${escapeHtml(r.id)}" class="del-rule-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Xóa">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') || `<p class="text-xs text-slate-500">Chưa có quy tắc nào.</p>`;
+    }
+
+    // ==========================================
+    // 6. UTILITIES, CLIPBOARD, MODALS & TOAST
+    // ==========================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function showConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const modal = document.getElementById('modalConfirm');
+      modal.classList.remove('hidden');
+      const okBtn = document.getElementById('btnConfirmOk');
+      const cancelBtn = document.getElementById('btnConfirmCancel');
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      okBtn.onclick = () => { cleanup(); onOk(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function copyRecipeText(dish, calculated, activeRules) {
+      const mods = activeRules.length ? ` (${activeRules.map(r => r.name).join(', ')})` : '';
+      const lines = [
+        `${dish.name}${mods}:`,
+        ...calculated.map(i => i.type === 'step'
+          ? `- ${i.text}`
+          : `- ${formatNum(i.finalAmount)} ${i.unit} ${i.name}`)
+      ];
+      const text = lines.join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép công thức!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép công thức!');
+      } catch (e) {
+        showToast('Không thể sao chép tự động.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==========================================
+    // 7. BULK TEXT / JSON PARSER
+    // ==========================================
+    function parseBulkText(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return null;
+
+      // Try JSON first
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) return { dishes: parsed, rules: [] };
+          return {
+            dishes: Array.isArray(parsed.dishes) ? parsed.dishes : [],
+            rules: Array.isArray(parsed.rules) ? parsed.rules : []
+          };
+        } catch (e) {
+          // Fall through to line parser
+        }
+      }
+
+      const dishes = [];
+      const rules = [];
+      let currentDish = null;
+      const validTags = ['ngot', 'ngot1', 'ngot2', 'chua', 'da', 'nen', 'khac'];
+
+      function extractTagFromLine(text) {
+        let tag = 'khac';
+        let cleaned = text;
+        const tagMatch = cleaned.match(/\(([^)]+)\)\s*$/);
+        if (tagMatch) {
+          const normTag = normalizeVN(tagMatch[1]).replace(/\s+/g, '');
+          if (normTag === 'ngot1') tag = 'ngot1';
+          else if (normTag === 'ngot2') tag = 'ngot2';
+          else if (normTag === 'ngot') tag = 'ngot';
+          else if (normTag === 'chua') tag = 'chua';
+          else if (normTag === 'da') tag = 'da';
+          else if (normTag === 'nen' || normTag === 'cot') tag = 'nen';
+          if (tag !== 'khac') {
+            cleaned = cleaned.slice(0, tagMatch.index).trim();
+          }
+        }
+        return { cleaned, tag };
+      }
+
+      const lines = trimmed.split(/\r?\n/);
+      for (const line of lines) {
+        const l = line.trim();
+        if (!l) continue;
+
+        if (/^QUYTAC\s*:/i.test(l)) {
+          const parts = l.replace(/^QUYTAC\s*:/i, '').split('|').map(s => s.trim());
+          const opRaw = parts[4] || '*';
+          const op = opRaw === '+' || opRaw === 'add' ? 'add' : opRaw === '=' || opRaw === 'set' ? 'set' : 'multiply';
+          const tRaw = (parts[3] || '').toLowerCase();
+          rules.push({
+            id: 'rule-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: parts[0] || 'Quy tắc mới',
+            group: parts[1] || 'Khác',
+            keywords: parts[2] || '',
+            target: validTags.includes(tRaw) ? tRaw : 'ngot',
+            op,
+            value: parseFloat(parts[5]) || 1,
+            note: parts[6] || ''
+          });
+        } else if (/^MON\s*:/i.test(l)) {
+          const parts = l.replace(/^MON\s*:/i, '').split('|').map(s => s.trim());
+          currentDish = {
+            id: 'dish-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: parts[0] || 'Món mới',
+            category: parts[1] || 'Món',
+            aliases: parts[2] || '',
+            items: []
+          };
+          dishes.push(currentDish);
+        } else if (/^NL\s*:/i.test(l) && currentDish) {
+          const parts = l.replace(/^NL\s*:/i, '').split('|').map(s => s.trim());
+          const tRaw = (parts[3] || '').toLowerCase();
+          currentDish.items.push({
+            type: 'ingredient',
+            name: parts[0] || 'Nguyên liệu',
+            amount: parseFloat(parts[1]) || 0,
+            unit: parts[2] || 'ml',
+            tag: validTags.includes(tRaw) ? tRaw : 'khac'
+          });
+        } else if (/^CACHLAM\s*:/i.test(l) && currentDish) {
+          currentDish.items.push({ type: 'step', text: l.replace(/^CACHLAM\s*:/i, '').trim() });
+        } else if (!l.startsWith('-') && l.endsWith(':') && l.length > 1) {
+          const dishTitle = l.slice(0, -1).trim();
+          currentDish = {
+            id: 'dish-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: dishTitle,
+            category: 'Món',
+            aliases: '',
+            items: []
+          };
+          dishes.push(currentDish);
+        } else if (currentDish) {
+          const rawItem = l.replace(/^[-•*]+\s*/, '').trim();
+          if (!rawItem) continue;
+          const { cleaned, tag } = extractTagFromLine(rawItem);
+          const qtyMatch = cleaned.match(/^(\d+(?:[.,]\d+)?)\s*(ml|g|gr|kg|l|pumb|pump|muỗng|thìa|lát|miếng|quả|trái|viên|ly|giọt)?\s+(.+)$/i);
+          if (qtyMatch) {
+            const amount = parseFloat(qtyMatch[1].replace(',', '.'));
+            const unit = qtyMatch[2] || 'phần';
+            const name = qtyMatch[3].trim();
+            currentDish.items.push({ type: 'ingredient', name, amount, unit, tag });
+          } else {
+            currentDish.items.push({ type: 'step', text: rawItem });
+          }
+        }
+      }
+      return { dishes, rules };
+    }
+
+    // ==========================================
+    // 8. MODAL FORMS (DISH & RULE)
+    // ==========================================
+    function addIngredientRowHtml(ing = { name: '', amount: '', unit: 'ml', tag: 'khac' }) {
+      const div = document.createElement('div');
+      div.className = 'ing-row grid grid-cols-12 gap-1.5 items-center';
+      div.dataset.rowType = 'ingredient';
+      div.innerHTML = `
+        <input type="text" class="ing-name col-span-5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" placeholder="Tên nguyên liệu" value="${escapeHtml(ing.name)}" required />
+        <input type="number" step="any" class="ing-amount col-span-2 px-2 py-1.5 rounded-lg border border-slate-200 text-xs" placeholder="SL" value="${escapeHtml(ing.amount)}" required />
+        <input type="text" class="ing-unit col-span-2 px-2 py-1.5 rounded-lg border border-slate-200 text-xs" placeholder="Đơn vị" value="${escapeHtml(ing.unit)}" required />
+        <select class="ing-tag col-span-2 px-1.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+          <option value="ngot" ${ing.tag === 'ngot' ? 'selected' : ''}>Ngọt</option>
+          <option value="ngot1" ${ing.tag === 'ngot1' ? 'selected' : ''}>Ngọt 1</option>
+          <option value="ngot2" ${ing.tag === 'ngot2' ? 'selected' : ''}>Ngọt 2</option>
+          <option value="chua" ${ing.tag === 'chua' ? 'selected' : ''}>Chua</option>
+          <option value="da" ${ing.tag === 'da' ? 'selected' : ''}>Đá</option>
+          <option value="nen" ${ing.tag === 'nen' ? 'selected' : ''}>Nền</option>
+          <option value="khac" ${ing.tag === 'khac' ? 'selected' : ''}>Khác</option>
+        </select>
+        <button type="button" class="remove-ing-btn col-span-1 p-1 text-slate-400 hover:text-rose-600 flex justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      `;
+      div.querySelector('.remove-ing-btn').addEventListener('click', () => div.remove());
+      return div;
+    }
+
+    function addStepRowHtml(step = { text: '' }) {
+      const div = document.createElement('div');
+      div.className = 'ing-row grid grid-cols-12 gap-1.5 items-center';
+      div.dataset.rowType = 'step';
+      div.innerHTML = `
+        <input type="text" class="step-text col-span-11 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs italic" placeholder="Bước làm / ghi chú (vd: Khuấy đều, Cho đá gần đầy ly...)" value="${escapeHtml(step.text)}" required />
+        <button type="button" class="remove-ing-btn col-span-1 p-1 text-slate-400 hover:text-rose-600 flex justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      `;
+      div.querySelector('.remove-ing-btn').addEventListener('click', () => div.remove());
+      return div;
+    }
+
+    function openDishModal(dish = null) {
+      document.getElementById('dishModalTitle').textContent = dish ? 'Sửa công thức món' : 'Thêm món mới';
+      document.getElementById('dishFormId').value = dish ? dish.id : '';
+      document.getElementById('dishFormName').value = dish ? dish.name : '';
+      document.getElementById('dishFormCategory').value = dish ? dish.category : '';
+      document.getElementById('dishFormAliases').value = dish ? (dish.aliases || '') : '';
+
+      const container = document.getElementById('dishFormIngredients');
+      container.innerHTML = '';
+      const norm = dish ? normalizeDish(dish) : null;
+      const rawItems = norm ? getDishItemsForSize(norm, state.selectedSize) : []; const items = rawItems.length ? rawItems : [{ type: 'ingredient', name: '', amount: '', unit: 'ml', tag: 'khac' }];
+      items.forEach(item => {
+        if (item.type === 'step') container.appendChild(addStepRowHtml(item));
+        else container.appendChild(addIngredientRowHtml(item));
+      });
+
+      document.getElementById('modalDishForm').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openRuleModal(rule = null) {
+      document.getElementById('ruleModalTitle').textContent = rule ? 'Sửa quy tắc tăng giảm' : 'Thêm quy tắc tăng giảm';
+      document.getElementById('ruleFormId').value = rule ? rule.id : '';
+      document.getElementById('ruleFormName').value = rule ? rule.name : '';
+      document.getElementById('ruleFormGroup').value = rule ? rule.group : 'Ngọt';
+      document.getElementById('ruleFormKeywords').value = rule ? (rule.keywords || '') : '';
+      document.getElementById('ruleFormTarget').value = rule ? rule.target : 'ngot';
+      document.getElementById('ruleFormOp').value = rule ? rule.op : 'multiply';
+      document.getElementById('ruleFormValue').value = rule ? rule.value : '';
+      document.getElementById('ruleFormNote').value = rule ? (rule.note || '') : '';
+
+      document.getElementById('modalRuleForm').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 9. EVENT LISTENERS
+    // ==========================================
+    function setupEvents() {
+      // Compact toggles & view switching
+      const viewLookup = document.getElementById('viewLookup');
+      const viewManage = document.getElementById('viewManage');
+      const quickDishPanel = document.getElementById('quickDishPanel');
+      const modifierPanel = document.getElementById('modifierPanel');
+      const btnToggleDishes = document.getElementById('btnToggleDishes');
+      const btnToggleModifiers = document.getElementById('btnToggleModifiers');
+      const btnToggleManage = document.getElementById('btnToggleManage');
+      const btnBackToLookup = document.getElementById('btnBackToLookup');
+
+      function setToggleBtnStyle(btn, active) {
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg font-semibold bg-white text-slate-900 shadow-2xs transition-all flex items-center gap-1'
+          : 'px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/70 transition-all flex items-center gap-1';
+      }
+
+      btnToggleDishes.addEventListener('click', () => {
+        const willOpen = quickDishPanel.classList.contains('hidden');
+        quickDishPanel.classList.toggle('hidden', !willOpen);
+        setToggleBtnStyle(btnToggleDishes, willOpen);
+      });
+
+      btnToggleModifiers.addEventListener('click', () => {
+        const willOpen = modifierPanel.classList.contains('hidden');
+        modifierPanel.classList.toggle('hidden', !willOpen);
+        setToggleBtnStyle(btnToggleModifiers, willOpen);
+      });
+
+      btnToggleManage.addEventListener('click', () => {
+        state.activeTab = 'manage';
+        viewManage.classList.remove('hidden');
+        viewLookup.classList.add('hidden');
+        renderAll();
+      });
+
+      btnBackToLookup.addEventListener('click', () => {
+        state.activeTab = 'lookup';
+        viewLookup.classList.remove('hidden');
+        viewManage.classList.add('hidden');
+        renderAll();
+      });
+
+      // Live Search Input
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', !state.searchQuery);
+
+        const { matchedRules, matchedToppings, detectedSize, filteredDishes } = parseQueryAndMatch(state.searchQuery);
+        if (state.searchQuery.trim() === '') {
+          state.selectedToppings = [];
+        } else if (matchedToppings.length > 0) {
+          state.selectedToppings = matchedToppings;
+        }
+        if (detectedSize) {
+          state.selectedSize = detectedSize;
+        } else if (state.searchQuery.trim() === '') {
+          state.selectedSize = 'M';
+        }
+        // Auto-apply rules detected in query
+        if (state.searchQuery.trim() === '') {
+          state.activeRuleIdsByGroup = {};
+        } else if (matchedRules.length > 0) {
+          const nextMap = {};
+          matchedRules.forEach(r => { nextMap[r.group] = r.id; });
+          state.activeRuleIdsByGroup = nextMap;
+        }
+        if (filteredDishes.length > 0) {
+          state.selectedDishId = filteredDishes[0].id;
+          state.selectedCategory = 'Tất cả';
+        }
+        renderLookupView();
+        lucide.createIcons();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        state.activeRuleIdsByGroup = {};
+        state.selectedToppings = [];
+        clearBtn.classList.add('hidden');
+        renderLookupView();
+        lucide.createIcons();
+        searchInput.focus();
+      });
+
+      // Voice Search (Web Speech API - vi-VN)
+      const voiceBtn = document.getElementById('voiceSearchBtn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isListening = false;
+
+      function setVoiceListening(active) {
+        isListening = active;
+        if (active) {
+          voiceBtn.className = 'p-2 rounded-lg bg-rose-500 text-white animate-pulse transition-colors flex items-center gap-1';
+          voiceBtn.title = 'Đang nghe... Bấm để dừng';
+        } else {
+          voiceBtn.className = 'p-2 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors flex items-center gap-1';
+          voiceBtn.title = 'Tìm kiếm bằng giọng nói (Tiếng Việt)';
+        }
+      }
+
+      voiceBtn.addEventListener('click', () => {
+        if (!SpeechRec) {
+          showToast('Trình duyệt chưa hỗ trợ giọng nói (hãy dùng Chrome, Edge hoặc Safari).');
+          return;
+        }
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = 'vi-VN';
+          recognition.interimResults = true;
+          recognition.continuous = false;
+
+          recognition.onstart = () => {
+            setVoiceListening(true);
+            showToast('Đang nghe... Hãy nói tên món & yêu cầu tăng giảm');
+          };
+
+          recognition.onresult = (event) => {
+            let transcript = '';
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript;
+            }
+            searchInput.value = transcript.trim();
+            searchInput.dispatchEvent(new Event('input'));
+          };
+
+          recognition.onerror = (event) => {
+            setVoiceListening(false);
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              showToast('Micro bị chặn. Hãy cấp quyền Micro hoặc tải file về mở trực tiếp.');
+            } else if (event.error === 'no-speech') {
+              showToast('Không nghe thấy giọng nói, hãy thử lại.');
+            } else if (event.error !== 'aborted') {
+              showToast('Không nhận diện được giọng nói (' + event.error + ').');
+            }
+          };
+
+          recognition.onend = () => {
+            setVoiceListening(false);
+          };
+
+          recognition.start();
+        } catch (err) {
+          setVoiceListening(false);
+          showToast('Không thể khởi động Micro trong môi trường này.');
+        }
+      });
+
+      // Keyboard shortcut '/' to focus search
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          if (state.activeTab !== 'lookup') btnBackToLookup.click();
+          searchInput.focus();
+        }
+      });
+
+      // Example query chips
+      document.getElementById('detectedStatus').addEventListener('click', (e) => {
+        const btn = e.target.closest('.quick-query-example');
+        if (!btn) return;
+        searchInput.value = btn.dataset.query;
+        searchInput.dispatchEvent(new Event('input'));
+      });
+
+      // Delegated clicks inside Lookup view
+      document.getElementById('viewLookup').addEventListener('click', (e) => {
+        const catBtn = e.target.closest('.cat-btn');
+        if (catBtn) {
+          state.selectedCategory = catBtn.dataset.cat;
+          renderLookupView();
+          lucide.createIcons();
+          return;
+        }
+
+        const sizeBtn = e.target.closest('.size-toggle-btn');
+        if (sizeBtn) {
+          state.selectedSize = sizeBtn.dataset.size;
+          renderLookupView();
+          lucide.createIcons();
+          return;
+        }
+
+        const dishPill = e.target.closest('.dish-pill');
+        if (dishPill) {
+          state.selectedDishId = dishPill.dataset.dishId;
+          renderLookupView();
+          lucide.createIcons();
+          return;
+        }
+
+        const rulePill = e.target.closest('.rule-pill');
+        if (rulePill) {
+          const group = rulePill.dataset.ruleGroup;
+          const id = rulePill.dataset.ruleId;
+          if (state.activeRuleIdsByGroup[group] === id) {
+            delete state.activeRuleIdsByGroup[group];
+          } else {
+            state.activeRuleIdsByGroup[group] = id;
+          }
+          renderLookupView();
+          lucide.createIcons();
+          return;
+        }
+
+        const clearGrp = e.target.closest('.clear-group-btn');
+        if (clearGrp) {
+          delete state.activeRuleIdsByGroup[clearGrp.dataset.clearGroup];
+          renderLookupView();
+          lucide.createIcons();
+          return;
+        }
+
+        const tpBtn = e.target.closest('.topping-pill');
+        if (tpBtn) {
+          const tpId = tpBtn.dataset.toppingId;
+          if (state.selectedToppings.includes(tpId)) {
+            state.selectedToppings = state.selectedToppings.filter(id => id !== tpId);
+          } else {
+            state.selectedToppings.push(tpId);
+          }
+          renderLookupView();
+          lucide.createIcons();
+          return;
+        }
+
+        if (e.target.closest('#clearToppingsBtn')) {
+          state.selectedToppings = [];
+          renderLookupView();
+          lucide.createIcons();
+        }
+      });
+
+      document.getElementById('resetModifiersBtn').addEventListener('click', () => {
+        state.activeRuleIdsByGroup = {};
+        state.selectedToppings = [];
+        renderLookupView();
+        lucide.createIcons();
+      });
+
+      // Close modals
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.modal).classList.add('hidden');
+        });
+      });
+
+      // Bulk import modal
+      document.getElementById('btnOpenBulkImport').addEventListener('click', () => {
+        document.getElementById('modalBulkImport').classList.remove('hidden');
+      });
+
+      document.getElementById('btnFillBulkExample').addEventListener('click', () => {
+        document.getElementById('bulkImportTextarea').value = `Trà dâu tây:
+- 175 ml lục trà (nền)
+- 5ml tắc (chua)
+- 60 ml nước dâu (ngọt 2)
+- 2 pumb đường ( 5ml) (ngọt 1)
+- Khuấy đều
+- Cho đá gần đầy ly
+- 30 dâu lát
+- Ống hút nhỏ và muỗng nhựa
+
+QUYTAC: Giảm đường ngọt 1 (-50%) | Ngọt | giam ngot 1, it duong | ngot1 | * | 0.5 | Chỉ giảm đường (ngọt 1), giữ nguyên nước dâu`;
+      });
+
+      document.getElementById('btnConfirmBulkImport').addEventListener('click', () => {
+        const raw = document.getElementById('bulkImportTextarea').value;
+        const parsed = parseBulkText(raw);
+        if (!parsed || (parsed.dishes.length === 0 && parsed.rules.length === 0)) {
+          showToast('Không nhận diện được món hoặc quy tắc hợp lệ.');
+          return;
+        }
+        const replace = document.getElementById('bulkImportReplace').checked;
+        if (replace) {
+          if (parsed.dishes.length) state.dishes = parsed.dishes;
+          if (parsed.rules.length) state.rules = parsed.rules;
+        } else {
+          state.dishes.push(...parsed.dishes);
+          state.rules.push(...parsed.rules);
+        }
+        if (!state.dishes.some(d => d.id === state.selectedDishId)) {
+          state.selectedDishId = state.dishes[0]?.id || null;
+        }
+        saveState();
+        document.getElementById('modalBulkImport').classList.add('hidden');
+        document.getElementById('bulkImportTextarea').value = '';
+        renderAll();
+        showToast(`Đã nhập ${parsed.dishes.length} món và ${parsed.rules.length} quy tắc!`);
+      });
+
+      // JSON File Import
+      document.getElementById('fileImportInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const parsed = parseBulkText(ev.target.result);
+          if (!parsed || (parsed.dishes.length === 0 && parsed.rules.length === 0)) {
+            showToast('File không có dữ liệu hợp lệ.');
+            return;
+          }
+          if (parsed.dishes.length) state.dishes = parsed.dishes;
+          if (parsed.rules.length) state.rules = parsed.rules;
+          state.selectedDishId = state.dishes[0]?.id || null;
+          saveState();
+          renderAll();
+          showToast(`Đã nạp ${parsed.dishes.length} món từ file!`);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // JSON Export
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ dishes: state.dishes, rules: state.rules }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cong-thuc-va-quy-tac.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất file JSON!');
+      });
+
+      // Reset sample
+      document.getElementById('btnResetSample').addEventListener('click', () => {
+        showConfirm('Khôi phục dữ liệu mẫu?', 'Toàn bộ thay đổi hiện tại sẽ được thay bằng danh sách công thức mẫu ban đầu.', () => {
+          state.dishes = structuredClone(DEFAULT_DISHES);
+          state.rules = structuredClone(DEFAULT_RULES);
+          state.selectedDishId = state.dishes[0].id;
+          state.activeRuleIdsByGroup = {};
+          saveState();
+          renderAll();
+          showToast('Đã khôi phục dữ liệu mẫu!');
+        });
+      });
+
+      // Manage View delegated clicks
+      document.getElementById('btnAddDish').addEventListener('click', () => openDishModal(null));
+      document.getElementById('btnAddRule').addEventListener('click', () => openRuleModal(null));
+      document.getElementById('btnAddIngredientRow').addEventListener('click', () => {
+        document.getElementById('dishFormIngredients').appendChild(addIngredientRowHtml());
+        lucide.createIcons();
+      });
+      document.getElementById('btnAddStepRow').addEventListener('click', () => {
+        document.getElementById('dishFormIngredients').appendChild(addStepRowHtml());
+        lucide.createIcons();
+      });
+
+      document.getElementById('viewManage').addEventListener('click', (e) => {
+        const editDish = e.target.closest('.edit-dish-btn');
+        if (editDish) {
+          const d = state.dishes.find(x => x.id === editDish.dataset.editDish);
+          if (d) openDishModal(d);
+          return;
+        }
+        const delDish = e.target.closest('.del-dish-btn');
+        if (delDish) {
+          const id = delDish.dataset.delDish;
+          showConfirm('Xóa món này?', 'Công thức món sẽ bị xóa khỏi danh sách.', () => {
+            state.dishes = state.dishes.filter(x => x.id !== id);
+            if (state.selectedDishId === id) state.selectedDishId = state.dishes[0]?.id || null;
+            saveState();
+            renderAll();
+            showToast('Đã xóa món.');
+          });
+          return;
+        }
+        const editRule = e.target.closest('.edit-rule-btn');
+        if (editRule) {
+          const r = state.rules.find(x => x.id === editRule.dataset.editRule);
+          if (r) openRuleModal(r);
+          return;
+        }
+        const delRule = e.target.closest('.del-rule-btn');
+        if (delRule) {
+          const id = delRule.dataset.delRule;
+          showConfirm('Xóa quy tắc này?', 'Quy tắc tăng giảm sẽ bị xóa khỏi danh sách.', () => {
+            state.rules = state.rules.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('Đã xóa quy tắc.');
+          });
+        }
+      });
+
+      // Save Dish Form
+      document.getElementById('btnSaveDishForm').addEventListener('click', () => {
+        const name = document.getElementById('dishFormName').value.trim();
+        if (!name) { showToast('Vui lòng nhập tên món.'); return; }
+
+        const rows = [...document.querySelectorAll('#dishFormIngredients .ing-row')];
+        const items = rows.map(row => {
+          if (row.dataset.rowType === 'step') {
+            const text = row.querySelector('.step-text').value.trim();
+            return text ? { type: 'step', text } : null;
+          }
+          const ingName = row.querySelector('.ing-name').value.trim();
+          if (!ingName) return null;
+          return {
+            type: 'ingredient',
+            name: ingName,
+            amount: parseFloat(row.querySelector('.ing-amount').value) || 0,
+            unit: row.querySelector('.ing-unit').value.trim() || 'ml',
+            tag: row.querySelector('.ing-tag').value
+          };
+        }).filter(Boolean);
+
+        if (!items.length) { showToast('Vui lòng thêm ít nhất 1 dòng công thức.'); return; }
+
+        const id = document.getElementById('dishFormId').value;
+        const payload = {
+          id: id || 'dish-' + Date.now(),
+          name,
+          category: document.getElementById('dishFormCategory').value.trim() || 'Món',
+          aliases: document.getElementById('dishFormAliases').value.trim(),
+          items
+        };
+
+        if (id) {
+          const idx = state.dishes.findIndex(d => d.id === id);
+          if (idx !== -1) state.dishes[idx] = payload;
+        } else {
+          state.dishes.unshift(payload);
+          state.selectedDishId = payload.id;
+        }
+
+        saveState();
+        document.getElementById('modalDishForm').classList.add('hidden');
+        renderAll();
+        showToast('Đã lưu công thức món!');
+      });
+
+      // Save Rule Form
+      document.getElementById('btnSaveRuleForm').addEventListener('click', () => {
+        const name = document.getElementById('ruleFormName').value.trim();
+        const group = document.getElementById('ruleFormGroup').value.trim();
+        const val = parseFloat(document.getElementById('ruleFormValue').value);
+        if (!name || !group || isNaN(val)) {
+          showToast('Vui lòng điền đầy đủ Tên, Nhóm và Giá trị.');
+          return;
+        }
+
+        const id = document.getElementById('ruleFormId').value;
+        const payload = {
+          id: id || 'rule-' + Date.now(),
+          name,
+          group,
+          keywords: document.getElementById('ruleFormKeywords').value.trim(),
+          target: document.getElementById('ruleFormTarget').value,
+          op: document.getElementById('ruleFormOp').value,
+          value: val,
+          note: document.getElementById('ruleFormNote').value.trim()
+        };
+
+        if (id) {
+          const idx = state.rules.findIndex(r => r.id === id);
+          if (idx !== -1) state.rules[idx] = payload;
+        } else {
+          state.rules.push(payload);
+        }
+
+        saveState();
+        document.getElementById('modalRuleForm').classList.add('hidden');
+        renderAll();
+        showToast('Đã lưu quy tắc tăng giảm!');
+      });
+    }
+
+    // ==========================================
+    // 10. INIT
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      setupEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
